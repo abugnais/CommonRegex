@@ -41,7 +41,9 @@ class CommonRegex:
     '''
     @staticmethod
     def find_control_characters(text):
-        return re.findall('(?![\u000d\u000a\u0009])\p{C}')
+        # \p{C} is not supported by Python's re module; use a character class
+        # matching ASCII control characters (U+0000-U+001F and U+007F).
+        return re.findall('[^\u000d\u000a\u0009\x20-\x7e]', text)
 
     '''
     matches all the valid twitter screen names in a given text
@@ -104,6 +106,7 @@ class CommonRegex:
         regex = '(?=.{' + str(min_length) + ',})';
         regex += '(?=.+[a-zA-Z])' if char else ''
         regex += '(?=.*\d+.*)' if digit else ''
+        regex += '(?=.*[A-Z]+.*)' if upper_case else ''
         regex += '(?=.*\W+.*)' if symbol else ''
         return re.compile(regex).match(text) is not None
 
